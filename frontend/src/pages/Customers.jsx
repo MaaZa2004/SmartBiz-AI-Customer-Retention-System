@@ -102,12 +102,12 @@ export const Customers = () => {
                     <td className="px-6 py-4 font-semibold text-navy">${parseFloat(c.total_spending).toFixed(2)}</td>
                     <td className="px-6 py-4">
                       {c.churn === 1 ? (
-                        <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-danger-pale text-danger-dark border border-danger-border">
+                        <span className="inline-flex items-center whitespace-nowrap space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-danger-pale text-danger-dark border border-danger-border">
                           <ShieldAlert size={12} />
                           <span>At Risk</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-pale text-teal-dark border border-teal-border">
+                        <span className="inline-flex items-center whitespace-nowrap space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-pale text-teal-dark border border-teal-border">
                           <CheckCircle size={12} />
                           <span>Loyal</span>
                         </span>
