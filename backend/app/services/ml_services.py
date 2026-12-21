@@ -19,6 +19,7 @@ class MLService:
         self.pipeline = None
         self.churn_model = None
         self.segment_model = None
+        self.segment_scaler = None
         self.forecast_model = None
         
         self.models_loaded = False
@@ -31,6 +32,7 @@ class MLService:
         pipeline_path = os.path.join(MODELS_DIR, "pipeline.pkl")
         churn_path = os.path.join(MODELS_DIR, "churn_model.pkl")
         segment_path = os.path.join(MODELS_DIR, "segment_model.pkl")
+        segment_scaler_path = os.path.join(MODELS_DIR, "segment_scaler.pkl")
         forecast_path = os.path.join(MODELS_DIR, "forecast_model.pkl")
 
         try:
@@ -43,6 +45,9 @@ class MLService:
                 
             if os.path.exists(segment_path):
                 self.segment_model = joblib.load(segment_path)
+
+            if os.path.exists(segment_scaler_path):
+                self.segment_scaler = joblib.load(segment_scaler_path)
                 
             if os.path.exists(forecast_path):
                 self.forecast_model = joblib.load(forecast_path)
@@ -51,6 +56,14 @@ class MLService:
             print("ML models loaded successfully.")
         except Exception as e:
             print(f"Warning: Failed to load serialized models: {e}. Models must be trained first.")
+
+    def _risk_level_from_prob(self, prob: float) -> str:
+        """Assigns risk level using shared churn probability thresholds."""
+        if prob < 0.35:
+            return "Low"
+        elif prob < 0.65:
+            return "Medium"
+        return "High"
 
     def predict_customer_churn(self, customer: Customer) -> ChurnPredictResponse:
         """Runs Churn Prediction on a single customer record."""
@@ -78,14 +91,7 @@ class MLService:
         
         # Run inference
         prob = float(self.churn_model.predict_proba(X_processed)[0, 1])
-        
-        # Assign risk level based on thresholds
-        if prob < 0.35:
-            risk_level = "Low"
-        elif prob < 0.65:
-            risk_level = "Medium"
-        else:
-            risk_level = "High"
+        risk_level = self._risk_level_from_prob(prob)
             
         return ChurnPredictResponse(
             customer_id=customer.id,
@@ -93,17 +99,50 @@ class MLService:
             risk_level=risk_level
         )
 
+    def predict_churn_risk_counts_batch(self, customers: list) -> dict:
+        """Runs churn prediction on all customers in ONE batch and returns Low/Medium/High counts."""
+        counts = {"Low": 0, "Medium": 0, "High": 0}
+        if not customers:
+            return counts
+
+        self.load_models()
+        if not self.churn_model or not self.pipeline:
+            raise ValueError("Churn model or pipeline not loaded. Please run model training first.")
+
+        rows = [
+            {
+                "Tenure": c.tenure,
+                "WarehouseToHome": c.warehouse_to_home,
+                "NumberOfDeviceRegistered": c.num_devices_registered,
+                "PreferedOrderCat": c.product_category,
+                "SatisfactionScore": c.satisfaction_score,
+                "MaritalStatus": c.marital_status,
+                "NumberOfAddress": c.num_addresses,
+                "Complain": c.complain,
+                "DaySinceLastOrder": c.days_since_last_order,
+                "CashbackAmount": float(c.cashback_amount) if c.cashback_amount is not None else 0.0,
+            }
+            for c in customers
+        ]
+        df = pd.DataFrame(rows)
+        X_processed = self.pipeline.transform(df)
+        probs = self.churn_model.predict_proba(X_processed)[:, 1]
+
+        for prob in probs:
+            counts[self._risk_level_from_prob(float(prob))] += 1
+
+        return counts
+
     def predict_customer_segment(self, customer: Customer) -> SegmentPredictResponse:
         """Runs Segmentation on a single customer record."""
         self.load_models()
         if not self.segment_model:
             raise ValueError("Segmentation model not loaded. Please run model training first.")
-
-        scaler_path = os.path.join(MODELS_DIR, "segment_scaler.pkl")
-        if not os.path.exists(scaler_path):
-            raise ValueError("Segmentation scaler not found.")
-            
-        scaler = joblib.load(scaler_path)
+        if not self.segment_scaler:
+            scaler_path = os.path.join(MODELS_DIR, "segment_scaler.pkl")
+            if not os.path.exists(scaler_path):
+                raise ValueError("Segmentation scaler not found.")
+            self.segment_scaler = joblib.load(scaler_path)
         
         # Extract features: Tenure, CashbackAmount, SatisfactionScore, NumberOfAddress
         tenure = customer.tenure if customer.tenure is not None else 0
@@ -114,7 +153,7 @@ class MLService:
         features_arr = np.array([[tenure, cashback, satisfaction, address]])
         
         # Scale
-        features_scaled = scaler.transform(features_arr)
+        features_scaled = self.segment_scaler.transform(features_arr)
         
         # Predict K-Means cluster
         cluster = int(self.segment_model["kmeans"].predict(features_scaled)[0])
@@ -135,6 +174,40 @@ class MLService:
             segment=segment_label,
             details=details
         )
+
+    def predict_segment_counts_batch(self, customers: list) -> dict:
+        """Runs K-Means segmentation on all customers in ONE batch and returns tier counts."""
+        counts = {"Premium": 0, "Regular": 0, "Low-Value": 0}
+        if not customers:
+            return counts
+
+        self.load_models()
+        if not self.segment_model:
+            raise ValueError("Segmentation model not loaded. Please run model training first.")
+        if not self.segment_scaler:
+            scaler_path = os.path.join(MODELS_DIR, "segment_scaler.pkl")
+            if not os.path.exists(scaler_path):
+                raise ValueError("Segmentation scaler not found.")
+            self.segment_scaler = joblib.load(scaler_path)
+
+        features_arr = np.array([
+            [
+                c.tenure if c.tenure is not None else 0,
+                float(c.cashback_amount) if c.cashback_amount is not None else 0.0,
+                c.satisfaction_score if c.satisfaction_score is not None else 3,
+                c.num_addresses if c.num_addresses is not None else 1,
+            ]
+            for c in customers
+        ])
+        features_scaled = self.segment_scaler.transform(features_arr)
+        clusters = self.segment_model["kmeans"].predict(features_scaled)
+        mapping = self.segment_model["mapping"]
+
+        for cluster in clusters:
+            label = mapping.get(int(cluster), "Regular")
+            counts[label] = counts.get(label, 0) + 1
+
+        return counts
 
     def predict_sales_forecast(self, category: str, db: Session, forecast_days: int = 30) -> ForecastPredictResponse:
         """Runs Sales Forecasting for a specific product category using Random Forest."""
