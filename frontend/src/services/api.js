@@ -78,6 +78,15 @@ export const api = {
       if (!response.ok) throw new Error("Failed to fetch customers");
       return await response.json();
     },
+
+    summary: async (category = "") => {
+      let url = `${API_BASE_URL}/customers/summary`;
+      if (category) url += `?product_category=${encodeURIComponent(category)}`;
+
+      const response = await fetch(url, { headers: getHeaders() });
+      if (!response.ok) throw new Error("Failed to fetch dashboard summary");
+      return await response.json();
+    },
     
     getDetails: async (id) => {
       const response = await fetch(`${API_BASE_URL}/customers/${id}`, {
