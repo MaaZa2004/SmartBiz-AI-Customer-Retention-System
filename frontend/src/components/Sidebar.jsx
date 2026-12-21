@@ -1,5 +1,6 @@
 import React from 'react';
 import { LayoutDashboard, Users, Brain, LogOut } from 'lucide-react';
+import { Button } from './Button';
 import { api } from '../services/api';
 
 export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
@@ -56,13 +57,16 @@ export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
           <p className="text-[11px] text-ivory/70 font-medium uppercase tracking-wider">Role Access</p>
           <p className="text-sm font-semibold text-gold-bright capitalize mt-0.5">{role || 'User'}</p>
         </div>
-        <button
+        <Button
+          variant="danger"
+          size="md"
+          fullWidth
           onClick={onLogout}
-          className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-sm font-medium text-ivory/90 border border-white/15 hover:bg-danger/20 hover:border-danger/60 hover:text-white transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+          icon={LogOut}
+          className="focus-visible:ring-offset-navy"
         >
-          <LogOut size={18} />
-          <span>Sign Out</span>
-        </button>
+          Sign Out
+        </Button>
       </div>
     </aside>
   );

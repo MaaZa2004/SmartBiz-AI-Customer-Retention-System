@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
-import { Brain, HelpCircle, ShieldAlert, Sparkles, Loader } from 'lucide-react';
+import { Button } from '../components/Button';
+import { Brain, HelpCircle, ShieldAlert, Sparkles } from 'lucide-react';
 
 export const Predictor = () => {
   const [tenure, setTenure] = useState(12);
@@ -158,8 +159,8 @@ export const Predictor = () => {
               <div className="flex items-center space-x-3 bg-surface border border-line-strong rounded-lg px-3 py-1.5 justify-between">
                 <span className="text-sm font-semibold text-navy">{addresses}</span>
                 <div className="flex space-x-1.5">
-                  <button onClick={() => adjustCounter(addresses, setAddresses, 1, 10, -1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">-</button>
-                  <button onClick={() => adjustCounter(addresses, setAddresses, 1, 10, 1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">+</button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(addresses, setAddresses, 1, 10, -1)} aria-label="Decrease addresses">-</Button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(addresses, setAddresses, 1, 10, 1)} aria-label="Increase addresses">+</Button>
                 </div>
               </div>
             </div>
@@ -186,8 +187,8 @@ export const Predictor = () => {
               <div className="flex items-center space-x-3 bg-surface border border-line-strong rounded-lg px-3 py-1.5 justify-between">
                 <span className="text-sm font-semibold text-navy">{devices}</span>
                 <div className="flex space-x-1.5">
-                  <button onClick={() => adjustCounter(devices, setDevices, 1, 6, -1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">-</button>
-                  <button onClick={() => adjustCounter(devices, setDevices, 1, 6, 1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">+</button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(devices, setDevices, 1, 6, -1)} aria-label="Decrease devices">-</Button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(devices, setDevices, 1, 6, 1)} aria-label="Increase devices">+</Button>
                 </div>
               </div>
             </div>
@@ -219,8 +220,8 @@ export const Predictor = () => {
               <div className="flex items-center space-x-3 bg-surface border border-line-strong rounded-lg px-3 py-1.5 justify-between">
                 <span className="text-sm font-semibold text-navy">{daysSinceOrder}</span>
                 <div className="flex space-x-1.5">
-                  <button onClick={() => adjustCounter(daysSinceOrder, setDaysSinceOrder, 0, 30, -1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">-</button>
-                  <button onClick={() => adjustCounter(daysSinceOrder, setDaysSinceOrder, 0, 30, 1)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">+</button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(daysSinceOrder, setDaysSinceOrder, 0, 30, -1)} aria-label="Decrease days since last order">-</Button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(daysSinceOrder, setDaysSinceOrder, 0, 30, 1)} aria-label="Increase days since last order">+</Button>
                 </div>
               </div>
             </div>
@@ -231,8 +232,8 @@ export const Predictor = () => {
               <div className="flex items-center space-x-3 bg-surface border border-line-strong rounded-lg px-3 py-1.5 justify-between">
                 <span className="text-sm font-semibold text-navy">${cashback.toFixed(2)}</span>
                 <div className="flex space-x-1.5">
-                  <button onClick={() => adjustCounter(cashback, setCashback, 0, 300, -10.00)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">-</button>
-                  <button onClick={() => adjustCounter(cashback, setCashback, 0, 300, 10.00)} className="px-2.5 py-0.5 bg-surface-warm border border-line text-navy font-semibold text-sm rounded hover:bg-navy hover:text-white transition-colors">+</button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(cashback, setCashback, 0, 300, -10.00)} aria-label="Decrease cashback">-</Button>
+                  <Button variant="secondary" size="sm" className="!px-2.5 !py-0.5" onClick={() => adjustCounter(cashback, setCashback, 0, 300, 10.00)} aria-label="Increase cashback">+</Button>
                 </div>
               </div>
             </div>
@@ -252,14 +253,15 @@ export const Predictor = () => {
           </div>
 
           <div className="pt-4 border-t border-line flex justify-end">
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               onClick={handlePredict}
-              disabled={loading}
-              className="flex items-center space-x-2 px-6 py-3 rounded-full text-sm font-bold text-navy bg-gold-gradient shadow-gold hover:shadow-gold-hover transition-all duration-200 disabled:opacity-50"
+              loading={loading}
+              icon={Brain}
             >
-              {loading ? <Loader size={16} className="animate-spin" /> : <Brain size={16} />}
-              <span>Predict Churn Probability</span>
-            </button>
+              Predict Churn Probability
+            </Button>
           </div>
         </div>
 

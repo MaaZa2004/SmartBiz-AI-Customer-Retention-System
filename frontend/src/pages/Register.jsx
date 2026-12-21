@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
-import { User, Mail, Lock, Shield, Loader } from 'lucide-react';
+import { Button } from '../components/Button';
+import { User, Mail, Lock, Shield } from 'lucide-react';
 
 export const Register = ({ onRegisterSuccess, switchToLogin, goHome }) => {
   const [name, setName] = useState('');
@@ -133,28 +134,25 @@ export const Register = ({ onRegisterSuccess, switchToLogin, goHome }) => {
             </div>
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={loading || success}
-            className="w-full bg-gold-gradient text-navy py-3 rounded-full font-bold text-sm transition-all duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-gold hover:shadow-gold-hover mt-2"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={loading}
+            disabled={success}
+            className="mt-2"
           >
-            {loading ? (
-              <Loader size={18} className="animate-spin" />
-            ) : (
-              <span>Sign Up</span>
-            )}
-          </button>
+            Sign Up
+          </Button>
         </form>
 
         <div className="text-center mt-6">
           <p className="text-sm text-ink-secondary">
             Already have an account?{' '}
-            <button
-              onClick={switchToLogin}
-              className="text-navy font-semibold hover:text-gold-dark underline-offset-4 hover:underline"
-            >
+            <Button variant="ghost" size="sm" onClick={switchToLogin}>
               Sign In
-            </button>
+            </Button>
           </p>
         </div>
       </div>

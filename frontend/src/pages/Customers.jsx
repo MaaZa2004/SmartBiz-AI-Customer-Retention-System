@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { Button } from '../components/Button';
 import { Brain, Sparkles, User, ShieldAlert, CheckCircle, Loader } from 'lucide-react';
 
 export const Customers = () => {
@@ -113,14 +114,15 @@ export const Customers = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="icon"
                         onClick={() => handleRunDecisionEngine(c)}
                         disabled={runningAction}
-                        className="p-2 rounded-lg bg-surface border border-line-strong text-navy hover:bg-navy hover:text-gold-bright hover:border-navy transition-all duration-200 disabled:opacity-50"
+                        icon={Brain}
                         title="Run Decision Engine"
-                      >
-                        <Brain size={16} />
-                      </button>
+                        aria-label={`Run Decision Engine for ${c.name}`}
+                      />
                     </td>
                   </tr>
                 );
@@ -143,12 +145,13 @@ export const Customers = () => {
                 <span className="text-xs text-ink-muted font-mono">{selectedCust.id}</span>
               </div>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setSelectedCust(null)}
-              className="text-navy hover:text-gold-dark text-sm font-semibold underline-offset-4 hover:underline transition-colors duration-200"
             >
               Close
-            </button>
+            </Button>
           </div>
 
           {custDetails ? (
@@ -199,14 +202,15 @@ export const Customers = () => {
                 ) : (
                   <div className="text-center py-5 bg-ivory border border-dashed border-line-strong rounded-xl">
                     <p className="text-xs text-ink-secondary mb-3">No recommendation generated yet</p>
-                    <button
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleRunDecisionEngine(selectedCust)}
-                      disabled={runningAction}
-                      className="inline-flex items-center space-x-2 text-xs font-semibold bg-gold-gradient text-navy px-4 py-2 rounded-full shadow-gold hover:shadow-gold-hover transition-all duration-200 disabled:opacity-50"
+                      loading={runningAction}
+                      icon={Brain}
                     >
-                      <Brain size={14} />
-                      <span>Run Decision Engine</span>
-                    </button>
+                      Run Decision Engine
+                    </Button>
                   </div>
                 )}
               </div>

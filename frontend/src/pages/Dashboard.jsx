@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../services/api';
 import { KPICard } from '../components/KPICard';
+import { Button } from '../components/Button';
 import {
   DollarSign, Users, TrendingDown, Calendar,
   Download, Database, Loader, Filter
@@ -152,33 +153,36 @@ export const Dashboard = () => {
         {/* Actions panel */}
         <div className="flex flex-wrap gap-3 mt-4 md:mt-0">
           {canModify && (
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={handleSeed}
-              disabled={seeding}
-              className="flex items-center space-x-2 px-4 py-2 rounded-full border-2 border-navy text-sm font-semibold text-navy bg-transparent hover:bg-navy hover:text-white transition-all duration-200 disabled:opacity-50"
+              loading={seeding}
+              icon={Database}
             >
-              {seeding ? <Loader size={16} className="animate-spin" /> : <Database size={16} />}
-              <span>Seed DB</span>
-            </button>
+              Seed DB
+            </Button>
           )}
 
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            className="flex items-center space-x-2 px-4 py-2 rounded-full border-2 border-navy text-sm font-semibold text-navy bg-transparent hover:bg-navy hover:text-white transition-all duration-200 disabled:opacity-50"
+            icon={Download}
           >
-            <Download size={16} />
-            <span>Excel</span>
-          </button>
+            Excel
+          </Button>
 
-          <button
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => handleExport('pdf')}
-            disabled={exporting}
-            className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold text-navy bg-gold-gradient shadow-gold hover:shadow-gold-hover transition-all duration-200 disabled:opacity-50"
+            loading={exporting}
+            icon={Download}
           >
-            {exporting ? <Loader size={16} className="animate-spin" /> : <Download size={16} />}
-            <span>PDF Export</span>
-          </button>
+            PDF Export
+          </Button>
         </div>
       </header>
 
