@@ -57,11 +57,19 @@ app.include_router(reports_router, prefix=settings.API_V1_STR)
 # Serve Frontend Static Files
 import os
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 frontend_dir = os.path.abspath(os.path.join(current_dir, "..", "..", "frontend", "dist"))
 
 if os.path.exists(frontend_dir):
+    index_file = os.path.join(frontend_dir, "index.html")
+
+    @app.get("/login", include_in_schema=False)
+    @app.get("/register", include_in_schema=False)
+    def serve_spa_routes():
+        return FileResponse(index_file)
+
     app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
 else:
     print(f"Warning: Frontend static directory not found at {frontend_dir}")
