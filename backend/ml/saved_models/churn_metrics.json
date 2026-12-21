@@ -1,0 +1,63 @@
+{
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratify": true
+  },
+  "preprocessing_fit_on": "train_split_only",
+  "selected_model": "RandomForest",
+  "selected_f1": 0.803,
+  "models": {
+    "LogisticRegression": {
+      "accuracy": 0.7985,
+      "precision": 0.4496,
+      "recall": 0.7926,
+      "f1": 0.5737,
+      "roc_auc": 0.8749,
+      "confusion_matrix": [
+        [
+          523,
+          131
+        ],
+        [
+          28,
+          107
+        ]
+      ]
+    },
+    "DecisionTree": {
+      "accuracy": 0.9252,
+      "precision": 0.7969,
+      "recall": 0.7556,
+      "f1": 0.7757,
+      "roc_auc": 0.8579,
+      "confusion_matrix": [
+        [
+          628,
+          26
+        ],
+        [
+          33,
+          102
+        ]
+      ]
+    },
+    "RandomForest": {
+      "accuracy": 0.9328,
+      "precision": 0.806,
+      "recall": 0.8,
+      "f1": 0.803,
+      "roc_auc": 0.9639,
+      "confusion_matrix": [
+        [
+          628,
+          26
+        ],
+        [
+          27,
+          108
+        ]
+      ]
+    }
+  }
+}
