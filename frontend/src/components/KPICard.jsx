@@ -3,39 +3,45 @@ import { HelpCircle } from 'lucide-react';
 
 export const KPICard = ({ title, value, subtitle, icon: Icon, trend, trendType = 'neutral', tooltip }) => {
   const getTrendColor = () => {
-    if (trendType === 'positive') return 'text-success';
-    if (trendType === 'negative') return 'text-danger';
-    return 'text-dark-textMuted';
+    if (trendType === 'positive') return 'text-teal-dark bg-teal-pale border border-teal-border';
+    if (trendType === 'negative') return 'text-danger-dark bg-danger-pale border border-danger-border';
+    return 'text-ink-secondary bg-surface-warm border border-line';
   };
 
   return (
-    <div className="bg-dark-card border border-dark-border rounded-xl p-6 transition-all duration-300 hover:border-dark-accent hover:shadow-glow group">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-dark-textMuted group-hover:text-dark-accent transition-colors duration-300 inline-flex items-center gap-1.5">
+    <div className="premium-card-hover p-6 group relative overflow-hidden">
+      {/* Subtle gold top hairline on hover */}
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gold-gradient opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-sm font-medium text-ink-secondary inline-flex items-center gap-1.5 leading-snug">
           <span>{title}</span>
           {tooltip && (
-            <span title={tooltip} aria-label={tooltip} className="cursor-help text-dark-textMuted/70 hover:text-dark-accent">
+            <span
+              title={tooltip}
+              aria-label={tooltip}
+              className="cursor-help text-ink-muted hover:text-gold-dark shrink-0"
+            >
               <HelpCircle size={14} />
             </span>
           )}
         </span>
         {Icon && (
-          <div className="p-2 bg-dark-bg border border-dark-border rounded-lg text-dark-accent group-hover:bg-dark-accent group-hover:text-white transition-all duration-300">
-            <Icon size={20} />
+          <div className="p-2.5 shrink-0 bg-gold-pale border border-gold-border rounded-xl text-gold-dark group-hover:bg-navy group-hover:border-navy group-hover:text-gold-bright transition-all duration-300">
+            <Icon size={18} />
           </div>
         )}
       </div>
       <div className="mt-4">
-        <h3 className="text-3xl font-bold tracking-tight text-dark-text">
+        <h3 className="font-serif text-3xl font-bold tracking-tight text-navy">
           {value}
         </h3>
-        <div className="flex items-center mt-2 space-x-2 text-xs">
+        <div className="flex flex-wrap items-center mt-2.5 gap-2 text-xs">
           {trend && (
-            <span className={`font-semibold ${getTrendColor()}`}>
+            <span className={`font-semibold px-2 py-0.5 rounded-full ${getTrendColor()}`}>
               {trend}
             </span>
           )}
-          <span className="text-dark-textMuted">{subtitle}</span>
+          <span className="text-ink-muted">{subtitle}</span>
         </div>
       </div>
     </div>

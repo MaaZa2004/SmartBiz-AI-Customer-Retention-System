@@ -3,29 +3,82 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: theme('colors.ivory');
+  }
+
   body {
-    @apply bg-dark-bg text-dark-text font-sans antialiased;
+    @apply bg-ivory text-navy font-sans antialiased;
     margin: 0;
     padding: 0;
     min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+
+  /* Range sliders styled to classic navy/gold */
+  input[type='range'] {
+    accent-color: theme('colors.gold.DEFAULT');
   }
 }
 
-/* Custom scrollbars for a premium polished feel */
+@layer components {
+  .premium-card {
+    @apply bg-surface border border-line rounded-card shadow-card transition-all duration-300 ease-out;
+  }
+
+  .premium-card-hover {
+    @apply premium-card hover:-translate-y-0.5 hover:shadow-card-hover hover:border-line-strong;
+  }
+
+  .premium-input {
+    @apply w-full bg-surface border border-line-strong rounded-lg text-sm text-navy placeholder-ink-muted/70
+      transition-all duration-200 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/30;
+  }
+
+  .premium-label {
+    @apply block text-xs font-semibold text-ink-secondary uppercase tracking-wider;
+  }
+}
+
+/* Subtle classic print grain overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Scrollbars aligned with warm ivory & navy */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090D16;
+  background: #FAF7F2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1F2937;
-  border-radius: 4px;
+  background: #CFC6B6;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+  background: #9A9080;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

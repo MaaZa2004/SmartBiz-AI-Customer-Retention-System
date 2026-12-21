@@ -10,6 +10,15 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 
+const TOOLTIP_STYLE = {
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #E6DFD3',
+  borderRadius: '12px',
+  color: '#0F1B3D',
+  boxShadow: '0 12px 30px -10px rgba(15, 27, 61, 0.16)',
+  fontSize: '13px',
+};
+
 export const Dashboard = () => {
   const [summary, setSummary] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -77,9 +86,9 @@ export const Dashboard = () => {
 
   if (loading && !summary) {
     return (
-      <div className="flex-1 min-h-screen flex flex-col items-center justify-center bg-dark-bg text-dark-text">
-        <Loader size={36} className="animate-spin text-dark-accent mb-4" />
-        <p className="text-sm text-dark-textMuted font-medium">Aggregating live business metrics...</p>
+      <div className="flex-1 min-h-screen flex flex-col items-center justify-center bg-ivory text-navy">
+        <Loader size={36} className="animate-spin text-gold mb-4" />
+        <p className="text-sm text-ink-secondary font-medium">Aggregating live business metrics...</p>
       </div>
     );
   }
@@ -113,29 +122,29 @@ export const Dashboard = () => {
       ? 'negative'
       : 'neutral';
 
-  // Model-driven Churn Risk Distribution (Low, Medium, High)
+  // Model-driven Churn Risk Distribution (Low = teal, Medium = amber/gold, High = soft red)
   const riskCounts = summary?.risk_counts ?? { Low: 0, Medium: 0, High: 0 };
   const churnRiskData = [
-    { name: 'Low Risk', count: riskCounts.Low ?? 0, fill: '#10B981' },
-    { name: 'Medium Risk', count: riskCounts.Medium ?? 0, fill: '#F59E0B' },
-    { name: 'High Risk', count: riskCounts.High ?? 0, fill: '#EF4444' }
+    { name: 'Low Risk', count: riskCounts.Low ?? 0, fill: '#0E7C86' },
+    { name: 'Medium Risk', count: riskCounts.Medium ?? 0, fill: '#C9A227' },
+    { name: 'High Risk', count: riskCounts.High ?? 0, fill: '#C0392B' }
   ];
 
-  // K-Means Customer Segment Breakdown (Premium, Regular, Low-Value)
+  // K-Means Customer Segment Breakdown (Premium = gold, Regular = navy, Low-Value = slate)
   const segmentCounts = summary?.segment_counts ?? { Premium: 0, Regular: 0, 'Low-Value': 0 };
   const segmentData = [
-    { name: 'Premium Tier', value: segmentCounts.Premium ?? 0, color: '#3B82F6' },
-    { name: 'Regular Tier', value: segmentCounts.Regular ?? 0, color: '#A78BFA' },
-    { name: 'Low-Value Tier', value: segmentCounts['Low-Value'] ?? 0, color: '#6B7280' }
+    { name: 'Premium Tier', value: segmentCounts.Premium ?? 0, color: '#C9A227' },
+    { name: 'Regular Tier', value: segmentCounts.Regular ?? 0, color: '#0F1B3D' },
+    { name: 'Low-Value Tier', value: segmentCounts['Low-Value'] ?? 0, color: '#64748B' }
   ];
 
   return (
-    <div className="flex-1 bg-dark-bg p-8 min-h-screen overflow-y-auto">
+    <div className="flex-1 bg-ivory p-8 min-h-screen overflow-y-auto">
       {/* Header section */}
-      <header className="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-dark-border mb-8">
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-line mb-8">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-dark-text">Retention Analytics Dashboard</h2>
-          <p className="text-sm text-dark-textMuted mt-1">
+          <h2 className="font-serif text-3xl font-bold tracking-tight text-navy">Retention Analytics Dashboard</h2>
+          <p className="text-sm text-ink-secondary mt-1">
             Aggregated across all {totalCustomers.toLocaleString()} customers{selectedCategory ? ` in ${selectedCategory}` : ''}
           </p>
         </div>
@@ -146,7 +155,7 @@ export const Dashboard = () => {
             <button
               onClick={handleSeed}
               disabled={seeding}
-              className="flex items-center space-x-2 px-4 py-2 border border-dark-border rounded-lg text-sm font-semibold text-dark-text bg-dark-card hover:bg-dark-border hover:border-dark-accent transition-all duration-300 disabled:opacity-50"
+              className="flex items-center space-x-2 px-4 py-2 rounded-full border-2 border-navy text-sm font-semibold text-navy bg-transparent hover:bg-navy hover:text-white transition-all duration-200 disabled:opacity-50"
             >
               {seeding ? <Loader size={16} className="animate-spin" /> : <Database size={16} />}
               <span>Seed DB</span>
@@ -156,7 +165,7 @@ export const Dashboard = () => {
           <button
             onClick={() => handleExport('excel')}
             disabled={exporting}
-            className="flex items-center space-x-2 px-4 py-2 border border-dark-border rounded-lg text-sm font-semibold text-dark-text bg-dark-card hover:bg-dark-border hover:border-dark-accent transition-all duration-300 disabled:opacity-50"
+            className="flex items-center space-x-2 px-4 py-2 rounded-full border-2 border-navy text-sm font-semibold text-navy bg-transparent hover:bg-navy hover:text-white transition-all duration-200 disabled:opacity-50"
           >
             <Download size={16} />
             <span>Excel</span>
@@ -165,7 +174,7 @@ export const Dashboard = () => {
           <button
             onClick={() => handleExport('pdf')}
             disabled={exporting}
-            className="flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-dark-accent hover:bg-dark-accentHover shadow-glow transition-all duration-300 disabled:opacity-50"
+            className="flex items-center space-x-2 px-5 py-2 rounded-full text-sm font-semibold text-navy bg-gold-gradient shadow-gold hover:shadow-gold-hover transition-all duration-200 disabled:opacity-50"
           >
             {exporting ? <Loader size={16} className="animate-spin" /> : <Download size={16} />}
             <span>PDF Export</span>
@@ -174,22 +183,24 @@ export const Dashboard = () => {
       </header>
 
       {error && (
-        <div className="mb-6 p-4 bg-danger/10 border border-danger/25 text-danger text-sm rounded-lg">
+        <div className="mb-6 p-4 bg-danger-pale border border-danger-border text-danger-dark text-sm rounded-xl">
           {error}
         </div>
       )}
 
       {/* Filter Options */}
-      <section className="bg-dark-card border border-dark-border rounded-xl p-4 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center space-x-2 text-dark-text">
-          <Filter size={18} className="text-dark-accent" />
-          <span className="text-sm font-bold uppercase tracking-wider">Segmentation Filters</span>
+      <section className="premium-card p-4 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center space-x-2.5 text-navy">
+          <div className="p-1.5 rounded-lg bg-gold-pale border border-gold-border text-gold-dark">
+            <Filter size={16} />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-navy">Segmentation Filters</span>
         </div>
         <div className="flex items-center space-x-3 w-full md:w-auto">
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full md:w-56 bg-dark-bg border border-dark-border rounded-lg py-2 px-3 text-sm text-dark-text focus:outline-none focus:border-dark-accent transition-all duration-300 cursor-pointer"
+            className="premium-input md:w-60 py-2 px-3 cursor-pointer"
           >
             <option value="">All Product Categories</option>
             {categories.map(c => (
@@ -236,48 +247,57 @@ export const Dashboard = () => {
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
         {/* 1. Revenue Trend Line Chart */}
         {monthlyRevenue.length > 0 ? (
-          <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl p-6 flex flex-col">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
-              <h3 className="text-lg font-bold text-dark-text">
+          <div className="lg:col-span-2 premium-card p-6 flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
+              <h3 className="font-serif text-xl font-bold text-navy">
                 Monthly Revenue Trend{isPartialSales ? ' (illustrative)' : ''}
               </h3>
               {isPartialSales && (
-                <span className="text-xs text-dark-textMuted">
+                <span className="text-xs text-ink-muted">
                   From seeded Sale dates ({summary.monthly_revenue_customer_count} of {totalCustomers.toLocaleString()} customers)
                 </span>
               )}
             </div>
             <div className="h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={monthlyRevenue} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                <AreaChart data={monthlyRevenue} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.2}/>
-                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#C9A227" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#C9A227" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
-                  <XAxis dataKey="month" stroke="#9CA3AF" fontSize={12} tickLine={false} />
-                  <YAxis stroke="#9CA3AF" fontSize={12} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6DFD3" vertical={false} />
+                  <XAxis dataKey="month" stroke="#43506E" fontSize={12} tickLine={false} axisLine={{ stroke: '#E6DFD3' }} />
+                  <YAxis stroke="#43506E" fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#111827', borderColor: '#1F2937', color: '#F9FAFB' }}
+                    contentStyle={TOOLTIP_STYLE}
+                    labelStyle={{ color: '#0F1B3D', fontWeight: 700, marginBottom: '4px' }}
                     formatter={(val) => [`$${Number(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 'Revenue']}
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="#3B82F6" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" isAnimationActive={false} />
+                  <Area
+                    type="monotone"
+                    dataKey="revenue"
+                    stroke="#0F1B3D"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#colorRevenue)"
+                    isAnimationActive={false}
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
         ) : (
-          <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl p-6 flex flex-col items-center justify-center text-center">
-            <h3 className="text-lg font-bold text-dark-text mb-2">Monthly Revenue Trend</h3>
-            <p className="text-sm text-dark-textMuted">No dated Sale records available for this selection.</p>
+          <div className="lg:col-span-2 premium-card p-6 flex flex-col items-center justify-center text-center">
+            <h3 className="font-serif text-xl font-bold text-navy mb-2">Monthly Revenue Trend</h3>
+            <p className="text-sm text-ink-muted">No dated Sale records available for this selection.</p>
           </div>
         )}
 
         {/* 2. Customer Segment Breakdown PieChart (K-Means) */}
-        <div className="bg-dark-card border border-dark-border rounded-xl p-6 flex flex-col">
-          <h3 className="text-lg font-bold text-dark-text mb-4">Behavioral Segmentation Tiers</h3>
+        <div className="premium-card p-6 flex flex-col">
+          <h3 className="font-serif text-xl font-bold text-navy mb-4">Behavioral Segmentation Tiers</h3>
           <div className="h-64 w-full relative">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -285,9 +305,11 @@ export const Dashboard = () => {
                   data={segmentData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
+                  innerRadius={62}
+                  outerRadius={86}
+                  paddingAngle={4}
+                  stroke="#FFFFFF"
+                  strokeWidth={2}
                   dataKey="value"
                   isAnimationActive={false}
                 >
@@ -296,24 +318,24 @@ export const Dashboard = () => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#111827', borderColor: '#1F2937', color: '#F9FAFB' }}
+                  contentStyle={TOOLTIP_STYLE}
                   formatter={(val) => [Number(val).toLocaleString(), 'Customers']}
                 />
               </PieChart>
             </ResponsiveContainer>
             {/* Center label */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-extrabold text-dark-text">{totalCustomers.toLocaleString()}</span>
-              <span className="text-xs text-dark-textMuted font-semibold uppercase">Customers</span>
+              <span className="font-serif text-2xl font-bold text-navy">{totalCustomers.toLocaleString()}</span>
+              <span className="text-[11px] text-ink-muted font-semibold uppercase tracking-wider">Customers</span>
             </div>
           </div>
           {/* Custom Legends */}
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="mt-4 pt-4 border-t border-line grid grid-cols-3 gap-2 text-center text-xs">
             {segmentData.map(item => (
               <div key={item.name} className="flex flex-col items-center">
-                <span className="inline-block w-3 h-3 rounded-full mb-1" style={{ backgroundColor: item.color }} />
-                <span className="text-dark-textMuted truncate max-w-full font-medium">{item.name}</span>
-                <span className="font-bold text-dark-text mt-0.5">{item.value.toLocaleString()}</span>
+                <span className="inline-block w-3 h-3 rounded-full mb-1.5" style={{ backgroundColor: item.color }} />
+                <span className="text-ink-secondary truncate max-w-full font-medium">{item.name}</span>
+                <span className="font-bold text-navy mt-0.5 text-sm">{item.value.toLocaleString()}</span>
               </div>
             ))}
           </div>
@@ -321,25 +343,25 @@ export const Dashboard = () => {
       </section>
 
       {/* Churn Risk Bar Chart (Model-predicted) */}
-      <section className="bg-dark-card border border-dark-border rounded-xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
-          <h3 className="text-lg font-bold text-dark-text">Predicted churn risk (model)</h3>
-          <span className="text-xs text-dark-textMuted">
-            Thresholds: &lt;0.35 Low, 0.35–0.65 Medium, &ge;0.65 High
+      <section className="premium-card p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-5">
+          <h3 className="font-serif text-xl font-bold text-navy">Predicted churn risk (model)</h3>
+          <span className="text-xs text-ink-muted font-medium">
+            Thresholds: &lt;0.35 Low (teal), 0.35–0.65 Medium (gold), &ge;0.65 High (red)
           </span>
         </div>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={churnRiskData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1F2937" vertical={false} />
-              <XAxis dataKey="name" stroke="#9CA3AF" fontSize={12} tickLine={false} />
-              <YAxis stroke="#9CA3AF" fontSize={12} tickLine={false} />
+            <BarChart data={churnRiskData} margin={{ top: 10, right: 14, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E6DFD3" vertical={false} />
+              <XAxis dataKey="name" stroke="#43506E" fontSize={12} tickLine={false} axisLine={{ stroke: '#E6DFD3' }} />
+              <YAxis stroke="#43506E" fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#111827', borderColor: '#1F2937', color: '#F9FAFB' }}
-                cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                contentStyle={TOOLTIP_STYLE}
+                cursor={{ fill: 'rgba(15, 27, 61, 0.04)' }}
                 formatter={(val) => [Number(val).toLocaleString(), 'Customers']}
               />
-              <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+              <Bar dataKey="count" radius={[8, 8, 0, 0]} isAnimationActive={false}>
                 {churnRiskData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.fill} />
                 ))}
@@ -353,4 +375,3 @@ export const Dashboard = () => {
 };
 
 export default Dashboard;
-
