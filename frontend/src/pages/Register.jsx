@@ -42,7 +42,7 @@ export const Register = ({ onRegisterSuccess, switchToLogin }) => {
             S
           </div>
           <h2 className="text-2xl font-bold text-dark-text tracking-wide">Create Account</h2>
-          <p className="text-sm text-dark-textMuted mt-2">Get started with Shopwise Decision Engine</p>
+          <p className="text-sm text-dark-textMuted mt-2">Get started with SmartBiz AI Decision Engine</p>
         </div>
 
         {error && (
@@ -90,7 +90,7 @@ export const Register = ({ onRegisterSuccess, switchToLogin }) => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="johndoe@shopwise.com"
+                placeholder="johndoe@smartbiz.com"
                 className="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-dark-text placeholder-dark-textMuted/50 focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent transition-all duration-300"
               />
             </div>

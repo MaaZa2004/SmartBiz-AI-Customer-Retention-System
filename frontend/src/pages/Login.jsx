@@ -35,7 +35,7 @@ export const Login = ({ onLoginSuccess, switchToRegister }) => {
             S
           </div>
           <h2 className="text-2xl font-bold text-dark-text tracking-wide">Welcome Back</h2>
-          <p className="text-sm text-dark-textMuted mt-2">Sign in to Shopwise SmartBiz AI Dashboard</p>
+          <p className="text-sm text-dark-textMuted mt-2">Sign in to SmartBiz AI Dashboard</p>
         </div>
 
         {error && (
@@ -58,7 +58,7 @@ export const Login = ({ onLoginSuccess, switchToRegister }) => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="analyst@shopwise.com"
+                placeholder="analyst@smartbiz.com"
                 className="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-dark-text placeholder-dark-textMuted/50 focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent transition-all duration-300"
               />
             </div>

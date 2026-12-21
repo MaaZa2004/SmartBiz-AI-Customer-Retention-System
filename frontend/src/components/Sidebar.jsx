@@ -20,9 +20,9 @@ export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
             S
           </div>
           <div>
-            <h1 className="text-lg font-bold text-dark-text tracking-wider">SHOPWISE</h1>
+            <h1 className="text-lg font-bold text-dark-text tracking-wider">SmartBiz AI</h1>
             <span className="text-[10px] uppercase font-semibold text-dark-accent tracking-widest block -mt-1">
-              SmartBiz AI
+              Retention Intelligence
             </span>
           </div>
         </div>
