@@ -4,9 +4,9 @@ An AI-powered decision intelligence platform for e-commerce businesses. It predi
 
 ## What it does
 
-- **Churn Prediction** — Logistic Regression model estimates the probability a customer will churn and classifies them as Low / Medium / High risk.
-- **Customer Segmentation** — K-Means clustering groups customers into Premium, Regular, or Low-Value tiers based on tenure, spending, satisfaction, and address data.
-- **Sales Forecasting** — Random Forest model projects expected sales value per product category and flags trend direction (Upward / Stable / Downward).
+- **Churn Prediction** — Compares Logistic Regression, Decision Tree, and Random Forest on the Kaggle e-commerce churn dataset (preprocessing fitted on the training split only), saves comparison metrics to `backend/ml/saved_models/churn_metrics.json`, and deploys the highest-F1 model (currently Random Forest) to classify customers as Low / Medium / High risk.
+- **Customer Segmentation** — K-Means clustering (`k=3`) groups customers into Premium, Regular, or Low-Value tiers using tenure, cashback amount, satisfaction score, and number of addresses.
+- **Sales Forecasting (illustrative/synthetic)** — Random Forest model trained on a synthetic target (`cashback * 9.5 + tenure * 4.5 + noise`) to project illustrative category-level spend over the same customer population. Because the target is formula-generated, its R² (~0.998) is meaningless as a real forecasting metric.
 - **Decision Engine** — Combines churn risk, segment, and sales trend into a weighted priority score, then outputs a specific, human-readable recommended action (e.g. "issue a 15% retention discount" vs. "include in standard newsletter campaign").
 - **What-If Simulator** — Test hypothetical customer profiles against all three models without writing anything to the database.
 - **Reports** — Export executive PDF and Excel reports summarizing churn rate, revenue, and high-priority recommendations.
@@ -85,7 +85,7 @@ App available at `http://localhost:3000`.
 
 1. Register an account via the UI, or `POST /api/auth/register`
 2. Log in
-3. Click **Seed DB** on the Analytics Dashboard to load sample customer data (from the Kaggle churn dataset)
+3. Click **Seed DB** on the Analytics Dashboard to load all 3,941 records from the Kaggle e-commerce churn dataset (`backend/ml/data/ecommerce_customer_churn.csv`). Note that customer names, genders, ages, order counts, total spending, and individual `Sale`/`Transaction` dates (generated for the first 250 customers) are synthesized by the seed script.
 4. Explore the Dashboard, Customers Database, and Churn Simulator
 
 ## Environment variables
@@ -117,7 +117,7 @@ python ml/training/train_segment.py
 python ml/training/train_forecast.py
 ```
 
-Each script prints evaluation metrics (accuracy, ROC-AUC / RMSE / R²) after training.
+Each script prints evaluation metrics after training; `train_churn.py` also writes full model comparison metrics and the selected best-F1 model to `backend/ml/saved_models/churn_metrics.json`.
 
 ## API overview
 
@@ -125,11 +125,12 @@ Each script prints evaluation metrics (accuracy, ROC-AUC / RMSE / R²) after tra
 |---|---|---|---|
 | `/api/auth/register` | POST | Create an account | Public |
 | `/api/auth/login` | POST | Get access/refresh tokens | Public |
-| `/api/customers/` | GET | List customers | Any authenticated user |
-| `/api/customers/seed` | POST | Load sample dataset | Admin / Manager |
+| `/api/customers/` | GET | List customers (paginated) | Any authenticated user |
+| `/api/customers/summary` | GET | Aggregated KPIs, K-Means segment counts, batch churn risk counts, monthly revenue from `Sale` dates, and matching-population forecast (optional `product_category` filter) | Any authenticated user |
+| `/api/customers/seed` | POST | Load Kaggle e-commerce churn dataset (with synthetic demographics/spending) | Admin / Manager |
 | `/api/predict/churn` | POST | Predict churn for an existing customer | Any authenticated user |
 | `/api/predict/segment` | POST | Segment an existing customer | Any authenticated user |
-| `/api/predict/forecast` | POST | Forecast category sales | Admin / Business Analyst |
+| `/api/predict/forecast` | POST | Forecast illustrative category sales | Admin / Business Analyst |
 | `/api/predict/simulate` | POST | Run full pipeline on hypothetical data (no persistence) | Any authenticated user |
 | `/api/decision-engine/recommend` | POST | Get a prioritized recommendation for a customer | Any authenticated user |
 | `/api/reports/export` | GET | Export PDF or Excel report | Any authenticated user |
@@ -138,10 +139,12 @@ Full interactive documentation is available at `/docs` once the backend is runni
 
 ## Known limitations
 
-- ML models are trained on a static, public Kaggle dataset rather than live business data — predictions are illustrative, not tuned to any specific real business
-- No automated retraining pipeline; models must be retrained manually as data changes
-- Decision Engine recommendations are rule-based text templates, not outcome-optimized
-- SQLite (default) is suitable for development only; use MySQL/PostgreSQL for any real deployment
+- **Dataset & synthetic fields**: Behavioral features and the `Churn` label come from the static public Kaggle e-commerce churn dataset (`ecommerce_customer_churn.csv`, 3,941 records), not live store data. Customer names, genders, ages, order counts, and `total_spending` are generated by the seed script, and individual dated `Sale`/`Transaction` records are seeded only for the first 250 customers.
+- **Illustrative forecast model**: `train_forecast.py` builds its target from a deterministic formula (`cashback * 9.5 + tenure * 4.5 + noise`), so the reported R² (~0.998) only reflects recovery of that formula and is meaningless as real-world forecast accuracy. Forecast outputs are illustrative/synthetic.
+- **Actual vs. predicted churn definitions**: The "Churn Rate (actual, from data)" KPI reflects the historical `Churn` label in the dataset, whereas the "Predicted churn risk (model)" chart shows batch probabilities from the trained classifier (`<0.35` Low, `0.35–0.65` Medium, `>=0.65` High), so the two numbers measure different things.
+- No automated retraining pipeline; models must be retrained manually as data changes.
+- Decision Engine recommendations are rule-based text templates, not outcome-optimized.
+- SQLite (default) is suitable for development only; use MySQL/PostgreSQL for any real deployment.
 
 ## Tech stack
 
