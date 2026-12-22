@@ -1,5 +1,6 @@
 import React from 'react';
-import { LayoutDashboard, Users, Brain, LogOut, FileText } from 'lucide-react';
+import { LayoutDashboard, Users, Brain, LogOut } from 'lucide-react';
+import { Button } from './Button';
 import { api } from '../services/api';
 
 export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
@@ -12,23 +13,23 @@ export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
   ];
 
   return (
-    <aside className="w-64 bg-dark-card border-r border-dark-border flex flex-col justify-between h-screen sticky top-0">
+    <aside className="w-64 shrink-0 bg-navy text-ivory border-r border-navy-light flex flex-col justify-between min-h-screen sticky top-0 h-screen">
       <div className="p-6">
-        {/* Brand Logo matching the user's styling */}
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-dark-accent flex items-center justify-center font-bold text-white shadow-glow">
+        {/* Brand Logo */}
+        <div className="flex items-center space-x-3 pb-6 border-b border-white/10">
+          <div className="w-9 h-9 rounded-xl bg-gold-gradient flex items-center justify-center font-serif font-bold text-lg text-navy shadow-gold">
             S
           </div>
           <div>
-            <h1 className="text-lg font-bold text-dark-text tracking-wider">SHOPWISE</h1>
-            <span className="text-[10px] uppercase font-semibold text-dark-accent tracking-widest block -mt-1">
-              SmartBiz AI
+            <h1 className="font-serif text-lg font-bold text-white tracking-wide leading-tight">SmartBiz AI</h1>
+            <span className="text-[10px] uppercase font-semibold text-gold-bright tracking-[0.16em] block">
+              Retention Intelligence
             </span>
           </div>
         </div>
 
         {/* Navigation Items */}
-        <nav className="mt-10 space-y-2">
+        <nav className="mt-8 space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -36,10 +37,10 @@ export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
+                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy ${
                   isActive
-                    ? 'bg-dark-accent text-white shadow-glow'
-                    : 'text-dark-textMuted hover:bg-dark-border hover:text-dark-text'
+                    ? 'bg-gold-gradient text-navy font-semibold shadow-gold'
+                    : 'text-ivory/80 hover:bg-navy-light hover:text-white'
                 }`}
               >
                 <Icon size={18} />
@@ -51,18 +52,21 @@ export const Sidebar = ({ activeTab, setActiveTab, onLogout }) => {
       </div>
 
       {/* User Information & Logout */}
-      <div className="p-6 border-t border-dark-border">
-        <div className="mb-4">
-          <p className="text-xs text-dark-textMuted font-medium uppercase tracking-wider">Role Access</p>
-          <p className="text-sm font-semibold text-dark-accent capitalize mt-0.5">{role || 'User'}</p>
+      <div className="p-6 border-t border-white/10">
+        <div className="mb-4 px-1">
+          <p className="text-[11px] text-ivory/70 font-medium uppercase tracking-wider">Role Access</p>
+          <p className="text-sm font-semibold text-gold-bright capitalize mt-0.5">{role || 'User'}</p>
         </div>
-        <button
+        <Button
+          variant="danger"
+          size="md"
+          fullWidth
           onClick={onLogout}
-          className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-danger hover:bg-red-500/10 transition-all duration-300 border border-transparent hover:border-danger/20"
+          icon={LogOut}
+          className="focus-visible:ring-offset-navy"
         >
-          <LogOut size={18} />
-          <span>Sign Out</span>
-        </button>
+          Sign Out
+        </Button>
       </div>
     </aside>
   );

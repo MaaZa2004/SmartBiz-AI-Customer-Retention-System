@@ -129,3 +129,98 @@ def test_get_current_user_profile():
     assert data["name"] == "Alice"
     assert data["email"] == "alice@example.com"
     assert data["role"] == "Admin"
+
+
+def test_customers_summary_requires_auth():
+    """Verify /api/customers/summary rejects unauthenticated requests."""
+    response = client.get("/api/customers/summary")
+    assert response.status_code == 401
+
+
+def test_customers_summary_aggregates_all_customers():
+    """Verify /api/customers/summary aggregates over ALL customers (>100), uses ML models, and builds monthly_revenue from Sale dates."""
+    from datetime import date
+    from decimal import Decimal
+    from app.models.models import Customer, Sale
+    from app.services.ml_services import ml_service
+
+    client.post(
+        "/api/auth/register",
+        json={"name": "Alice", "email": "alice@example.com", "password": "password123", "role": "Admin"}
+    )
+    token = client.post(
+        "/api/auth/login",
+        json={"email": "alice@example.com", "password": "password123"}
+    ).json()["access_token"]
+
+    db = TestingSessionLocal()
+    try:
+        # Insert 120 customers spanning different profiles so >100 limit is tested
+        categories = ["Laptop & Accessory", "Mobile Phone", "Fashion"]
+        for i in range(120):
+            is_low = i % 3 == 0
+            db.add(Customer(
+                id=f"C-TEST-{i:04d}",
+                name=f"Customer {i}",
+                tenure=1 if is_low else 24,
+                satisfaction_score=1 if is_low else 5,
+                total_spending=Decimal("300.00") if is_low else Decimal("2500.00"),
+                product_category=categories[i % len(categories)],
+                warehouse_to_home=25 if is_low else 6,
+                marital_status="Single" if is_low else "Married",
+                num_addresses=1 if is_low else 6,
+                num_devices_registered=4 if is_low else 2,
+                days_since_last_order=2 if is_low else 15,
+                cashback_amount=Decimal("100.00") if is_low else Decimal("280.00"),
+                complain=1 if is_low else 0,
+                churn=1 if (i % 5 == 0) else 0,
+            ))
+        db.add(Sale(customer_id="C-TEST-0000", date=date(2026, 1, 15), amount=Decimal("1000.00"), product_category="Laptop & Accessory"))
+        db.add(Sale(customer_id="C-TEST-0001", date=date(2026, 2, 10), amount=Decimal("1500.00"), product_category="Mobile Phone"))
+        db.commit()
+
+        # Also fetch one customer to verify batch summary agrees with single-customer ML helpers
+        sample = db.query(Customer).filter(Customer.id == "C-TEST-0000").first()
+        single_seg = ml_service.predict_customer_segment(sample)
+        assert single_seg.segment in {"Premium", "Regular", "Low-Value"}
+    finally:
+        db.close()
+
+    res = client.get("/api/customers/summary", headers={"Authorization": f"Bearer {token}"})
+    assert res.status_code == 200
+    data = res.json()
+
+    assert data["total_customers"] == 120
+    assert data["churned_count"] == 24
+    assert data["active_customers"] == 96
+    assert pytest.approx(data["churn_rate"], 0.01) == 20.0
+
+    # Segment and risk counts must each sum to total_customers
+    seg = data["segment_counts"]
+    risk = data["risk_counts"]
+    assert sum(seg.values()) == 120
+    assert set(seg.keys()) == {"Premium", "Regular", "Low-Value"}
+    assert seg["Low-Value"] > 0
+    assert sum(risk.values()) == 120
+    assert set(risk.keys()) == {"Low", "Medium", "High"}
+
+    # Monthly revenue built from real Sale dates
+    assert data["monthly_revenue"] == [
+        {"month": "2026-01", "revenue": 1000.0},
+        {"month": "2026-02", "revenue": 1500.0},
+    ]
+    assert data["revenue_trend_pct"] == 50.0
+    assert data["forecasted_sales"] > 0
+    assert sorted(data["categories"]) == sorted(["Laptop & Accessory", "Mobile Phone", "Fashion"])
+
+    # Verify category filter works
+    res_cat = client.get(
+        "/api/customers/summary?product_category=Fashion",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert res_cat.status_code == 200
+    cat_data = res_cat.json()
+    assert cat_data["total_customers"] == 40
+    assert sum(cat_data["segment_counts"].values()) == 40
+    assert sum(cat_data["risk_counts"].values()) == 40
+

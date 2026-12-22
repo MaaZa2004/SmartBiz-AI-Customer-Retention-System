@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
-import { Mail, Lock, Loader } from 'lucide-react';
+import { Button } from '../components/Button';
+import { Mail, Lock } from 'lucide-react';
 
-export const Login = ({ onLoginSuccess, switchToRegister }) => {
+export const Login = ({ onLoginSuccess, switchToRegister, goHome }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -24,33 +25,36 @@ export const Login = ({ onLoginSuccess, switchToRegister }) => {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background glow effects for premium styling */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-dark-accent/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[100px]" />
+    <div className="min-h-screen bg-ivory flex items-center justify-center px-4 relative overflow-hidden">
+      {/* Subtle warm radial glow backdrops */}
+      <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-[90px] pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-[90px] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-dark-card border border-dark-border rounded-2xl p-8 relative z-10 shadow-xl hover:border-dark-accent/30 transition-all duration-500">
+      <div className="w-full max-w-md premium-card p-8 relative z-10">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-xl bg-dark-accent flex items-center justify-center font-bold text-xl text-white shadow-glow mx-auto mb-4">
+          <button
+            type="button"
+            onClick={goHome}
+            className="w-12 h-12 rounded-2xl bg-gold-gradient flex items-center justify-center font-serif font-bold text-xl text-navy shadow-gold mx-auto mb-4 hover:shadow-gold-hover transition-shadow"
+            aria-label="Back to SmartBiz AI home"
+          >
             S
-          </div>
-          <h2 className="text-2xl font-bold text-dark-text tracking-wide">Welcome Back</h2>
-          <p className="text-sm text-dark-textMuted mt-2">Sign in to Shopwise SmartBiz AI Dashboard</p>
+          </button>
+          <h2 className="font-serif text-3xl font-bold text-navy tracking-tight">Welcome Back</h2>
+          <p className="text-sm text-ink-secondary mt-2">Sign in to SmartBiz AI Dashboard</p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-danger/10 border border-danger/25 text-danger text-sm rounded-lg">
+          <div className="mb-6 p-4 bg-danger-pale border border-danger-border text-danger-dark text-sm rounded-xl">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-xs font-semibold text-dark-textMuted uppercase tracking-wider mb-2">
-              Email Address
-            </label>
+            <label className="premium-label mb-2">Email Address</label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-dark-textMuted">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-ink-muted">
                 <Mail size={16} />
               </span>
               <input
@@ -58,18 +62,16 @@ export const Login = ({ onLoginSuccess, switchToRegister }) => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="analyst@shopwise.com"
-                className="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-dark-text placeholder-dark-textMuted/50 focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent transition-all duration-300"
+                placeholder="analyst@smartbiz.com"
+                className="premium-input py-2.5 pl-10 pr-4"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-dark-textMuted uppercase tracking-wider mb-2">
-              Password
-            </label>
+            <label className="premium-label mb-2">Password</label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-dark-textMuted">
+              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-ink-muted">
                 <Lock size={16} />
               </span>
               <input
@@ -78,33 +80,28 @@ export const Login = ({ onLoginSuccess, switchToRegister }) => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-dark-text placeholder-dark-textMuted/50 focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent transition-all duration-300"
+                className="premium-input py-2.5 pl-10 pr-4"
               />
             </div>
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={loading}
-            className="w-full bg-dark-accent text-white py-3 rounded-lg font-semibold text-sm transition-all duration-300 hover:bg-dark-accentHover focus:outline-none flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-glow"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={loading}
           >
-            {loading ? (
-              <Loader size={18} className="animate-spin" />
-            ) : (
-              <span>Sign In</span>
-            )}
-          </button>
+            Sign In
+          </Button>
         </form>
 
-        <div className="text-center mt-6">
-          <p className="text-sm text-dark-textMuted">
+        <div className="text-center mt-6 space-y-2">
+          <p className="text-sm text-ink-secondary">
             Don't have an account?{' '}
-            <button
-              onClick={switchToRegister}
-              className="text-dark-accent font-semibold hover:underline"
-            >
+            <Button variant="ghost" size="sm" onClick={switchToRegister}>
               Sign Up
-            </button>
+            </Button>
           </p>
         </div>
       </div>

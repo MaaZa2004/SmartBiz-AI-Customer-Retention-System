@@ -33,13 +33,17 @@ def train_forecasting_model():
     df = pd.read_csv(csv_path)
     print(f"Loaded Kaggle dataset with {len(df)} records.")
 
-    # 2. Synthesize target MonthlySales based on actual client attributes
-    # We create a realistic target representing customer monthly spending volume.
-    # Total monthly sales correlates positively with CashbackAmount and Tenure.
+    # 2. Synthesize target MonthlySales based on actual client attributes.
+    # NOTE (ILLUSTRATIVE / SYNTHETIC TARGET): The Kaggle churn dataset does not contain
+    # actual monthly sales or revenue time series. The target below is generated from a
+    # deterministic formula (cashback * 9.5 + tenure * 4.5 + Gaussian noise), so the
+    # resulting R^2 (~0.998) only measures how well Random Forest recovers that formula
+    # and is meaningless as a real-world forecasting accuracy metric.
+    # Treat all forecast outputs as illustrative/synthetic estimates only.
     np.random.seed(42)
     tenure_filled = df["Tenure"].fillna(df["Tenure"].median())
     cashback_filled = df["CashbackAmount"].fillna(df["CashbackAmount"].median())
-    
+
     # Formula: cashback * 9.5 + tenure * 4.5 + random variance
     noise = np.random.normal(0, 15, len(df))
     df["MonthlySales"] = np.round((cashback_filled * 9.5) + (tenure_filled * 4.5) + noise, 2)

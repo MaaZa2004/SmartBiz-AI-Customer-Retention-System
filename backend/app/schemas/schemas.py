@@ -159,6 +159,26 @@ class DashboardKPIs(BaseModel):
     churn_rate: float
     forecasted_sales: float
 
+class MonthlyRevenuePoint(BaseModel):
+    month: str
+    revenue: float
+
+class CustomerSummaryResponse(BaseModel):
+    total_customers: int
+    total_spending: float
+    churned_count: int
+    churn_rate: float
+    active_customers: int
+    segment_counts: dict
+    risk_counts: dict
+    monthly_revenue: List[MonthlyRevenuePoint]
+    monthly_revenue_customer_count: int
+    monthly_revenue_is_partial_sample: bool
+    revenue_trend_pct: Optional[float] = None
+    forecasted_sales: float
+    forecast_trend: str
+    categories: List[str]
+
 # --- SIMULATION SCHEMAS ---
 
 class SimulateRequest(BaseModel):
